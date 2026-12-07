@@ -58,6 +58,21 @@ def main():
         print(f"  t={unix_time:<11} -> {got}  (expected {expected})  {status}")
     print()
     print(f"vectors: {passed}/{len(VECTORS)} pass")
+    print()
+    print("live cross-check (demo secret JBSWY3DPEHPK3PXP, current 30 s window):")
+    import subprocess
+    import time
+
+    now = int(time.time())
+    expected = totp("JBSWY3DPEHPK3PXP", now, digits=6)
+    try:
+        live = subprocess.run(
+            ["python3", "-c", ONE_LINE],
+            capture_output=True, text=True, timeout=10,
+        ).stdout.strip()
+    except Exception:
+        live = ""
+    print(f"live cross-check: {'MATCH' if live == expected else 'MISMATCH'}")
 
 
 if __name__ == "__main__":
